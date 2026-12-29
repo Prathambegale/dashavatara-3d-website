@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashavatara in 3D</title>
+<meta name="claude:search" content="A cinematic scroll story in live 3D about the ten avatars of Vishnu, from Matsya to Kalki. Each avatar appears in its own era, then companions such as Sita, Hanuman and Arjuna enter as you scroll. Drag to look around, use the index to jump, and turn on a tanpura drone. Dark, gold-lit WebGL website.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="The ten avatars of Vishnu, told as one long scroll through ten eras in live 3D.">
+<meta name="theme-color" content="#08050a">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f8ecd6;--dim:#d8c5a6;--gold:#f0b65a;--night:#08050a}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--night)}
+body{background:var(--night);color:var(--ink);font:400 17px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:3px}
+#gl{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block;touch-action:pan-y;cursor:grab}.drag #gl{cursor:grabbing}
+#shade{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:linear-gradient(180deg,rgba(6,3,6,.55),transparent 17%),linear-gradient(90deg,rgba(6,3,6,.80),rgba(6,3,6,.52) 26%,transparent 50%)}
+[data-view=story] #shade{opacity:1}
+#scroll{position:relative;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Animated 3D scene of the current avatar. Drag to look around."></canvas>
+<div id="shade"></div>
+<style>
+header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3.4vw,52px);opacity:0;transition:opacity 1s .6s;pointer-events:none}
+.in header{opacity:1}header>*{pointer-events:auto}
+header a{font:400 22px/1 "Rozha One",serif;text-decoration:none}
+#snd{background:none;border:1px solid rgba(248,236,214,.4);border-radius:99px;padding:9px 18px;font-size:15px;min-height:44px}#snd:hover{border-color:var(--gold);color:var(--gold)}
+#intro{position:fixed;inset:0;z-index:3;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .8s,transform 1.2s;transform:scale(1.04);padding:20px}
+.in[data-view=intro] #intro{opacity:1;transform:none}
+#intro::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(60vmax 34vmax at 50% 50%,rgba(8,3,8,.80),rgba(8,3,8,.45) 45%,transparent 75%)}
+#intro h1{font:400 clamp(46px,10.6vw,176px)/.92 "Rozha One",serif;letter-spacing:-.015em;text-shadow:0 4px 60px rgba(8,3,8,.9)}
+#intro p{font-size:clamp(17px,1.5vw,22px);margin-top:20px;color:var(--ink);text-shadow:0 0 18px #08050a,0 0 6px #08050a}
+#intro .dv{font:400 clamp(24px,3vw,46px)/1.2 "Rozha One",serif;color:var(--gold);margin:0 0 6px}
+</style>
+<header><a href="#top" id="top">Dashavatara</a><button id="snd" aria-pressed="false">Sound off</button></header>
+<div id="intro"><p class="dv" lang="sa">दशावतार</p><h1>Dashavatara</h1><p>Ten times the world fell out of balance. Ten times he comes. Scroll to begin.</p></div>
+<style>
+.panel{position:fixed;z-index:3;left:clamp(18px,3.4vw,52px);top:50%;width:min(400px,31.5vw);transform:translateY(-47%);visibility:hidden;opacity:0;transition:opacity .5s,visibility 0s .5s}
+.panel.on{visibility:visible;opacity:1;transition:opacity .9s .25s}
+.dev{font:400 clamp(40px,4.6vw,72px)/1.15 "Rozha One",serif;color:var(--gold)}
+.panel h2{font:400 clamp(24px,2.2vw,34px)/1.1 "Rozha One",serif;margin-top:2px}
+.meta{color:var(--dim);font-size:15px;margin:6px 0 4px}
+.hymn{font-size:15.5px;line-height:1.4;color:var(--gold);margin:0 0 14px}
+.pages{display:grid;align-items:start}.pg{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .45s,visibility 0s .45s}.pg.on{visibility:visible;opacity:1;transition:opacity .7s .3s}
+.keep{margin-top:16px;padding-top:12px;border-top:1px solid rgba(248,190,96,.4);color:var(--gold);font-size:clamp(16px,1.2vw,19px);line-height:1.35;opacity:0;transition:opacity 1s}.keep.lit{opacity:1}
+.panel ol{list-style:none;padding:0;display:grid;gap:clamp(3px,.75vh,8px)}
+.panel li{font-size:clamp(15px,1.12vw,17.5px);line-height:1.38;color:#a99a83;transition:color .6s,opacity .7s,transform .7s;opacity:0;transform:translateY(8px)}
+.panel.on .pg.on li{opacity:1;transform:none;transition-delay:0s,calc(var(--j)*55ms + .3s),calc(var(--j)*55ms + .3s)}
+.panel li.lit{color:var(--ink)}
+#cap{position:fixed;z-index:3;right:clamp(90px,11vw,190px);bottom:clamp(28px,6vh,64px);max-width:46vw;text-align:right;font:400 clamp(20px,2.2vw,34px)/1.15 "Rozha One",serif;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .6s;text-shadow:0 0 24px rgba(6,3,6,.95),0 0 6px rgba(6,3,6,.8);pointer-events:none}
+#cap.on{opacity:1;transform:none}
+#nav{position:fixed;z-index:4;right:clamp(10px,1.6vw,26px);top:50%;transform:translateY(-50%);display:grid;opacity:0;visibility:hidden;transition:opacity .6s}
+[data-view=story] #nav,[data-view=end] #nav{opacity:1;visibility:visible}
+#nav a{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:min(44px,7vh);min-width:44px;text-decoration:none;font-size:15px}
+#nav span{opacity:0;transform:translateX(6px);transition:.25s;text-shadow:0 0 10px #08050a,0 0 3px #08050a}#nav a:hover span,#nav a:focus-visible span,#nav a.on span{opacity:1;transform:none}
+#nav i{width:3px;height:100%;background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 0/100% calc(var(--p,0)*100%) rgba(248,236,214,.28);margin-block:1px}
+</style>
+<main id="panels"></main>
+<p id="cap" aria-live="polite"></p>
+<nav id="nav" aria-label="The ten avatars"></nav>
+<style>
+#fin{position:fixed;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:24px;opacity:0;visibility:hidden;transition:opacity 1s,visibility 0s 1s}
+[data-view=end] #fin{opacity:1;visibility:visible;transition:opacity 1.2s .5s}
+#fin .sl{font:400 clamp(22px,3vw,44px)/1.45 "Rozha One",serif;color:var(--gold);text-shadow:0 0 26px #08050a,0 0 8px #08050a}
+#fin p{max-width:34em;font-size:clamp(17px,1.4vw,21px);text-shadow:0 0 14px #08050a,0 0 5px #08050a}
+#fin button,#load button{background:var(--gold);color:#1a0d04;border:0;border-radius:99px;padding:12px 28px;font-weight:600;min-height:48px}
+#fin button:hover,#load button:hover{background:#ffd389}
+#fin small{font-size:14px;color:var(--dim);max-width:44em;text-shadow:0 0 10px #08050a,0 0 4px #08050a}
+#load{position:fixed;inset:0;z-index:9;background:var(--night);display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;transition:opacity 1s,visibility 0s 1s}
+#load.gone{opacity:0;visibility:hidden}
+#load strong{font:400 clamp(40px,7vw,92px)/1 "Rozha One",serif;color:var(--gold)}
+.bar{width:min(300px,60vw);height:3px;background:rgba(248,236,214,.18);overflow:hidden;display:block}.bar b{display:block;height:100%;background:var(--gold);transform:scaleX(.04);transform-origin:0 0;transition:transform .4s}
+.ask{display:grid;gap:14px;justify-items:center;visibility:hidden}.ready .ask{visibility:visible}.ready .bar{visibility:hidden}.ask div{display:flex;gap:12px}
+#load #no{background:none;color:var(--ink);border:1px solid rgba(248,236,214,.45)}#load #no:hover{border-color:var(--gold)}
+#wait{position:fixed;z-index:4;left:50%;bottom:44px;transform:translateX(-50%);opacity:0;transition:opacity .4s .3s;display:grid;gap:10px;justify-items:center;pointer-events:none;font-size:15px}#wait.on{opacity:1}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+ #shade{background:linear-gradient(180deg,rgba(6,3,6,.62),transparent 18%),linear-gradient(0deg,rgba(6,3,6,.93),rgba(6,3,6,.72) 36%,transparent 60%)}
+ .panel{top:auto;bottom:max(14px,env(safe-area-inset-bottom));width:calc(100% - 72px);left:18px;transform:none}.dev{font-size:34px;display:inline-block;margin-right:12px}.panel h2{display:inline-block;font-size:23px}.meta{font-size:14px;margin:0 0 2px}.hymn{font-size:13.5px;margin:0 0 6px}.keep{margin-top:7px;padding-top:6px;font-size:14.5px}
+ .panel li{font-size:14.5px;line-height:1.32}.panel ol{gap:2px}
+ #cap{top:74px;bottom:auto;right:18px;left:18px;max-width:none;text-align:left;font-size:21px}
+ #nav{right:0}#nav span{display:none}#nav a{height:min(44px,6.4vh);padding-right:12px}
+ header{padding:max(14px,env(safe-area-inset-top)) 18px 14px}
+}
+@media(max-width:380px),(max-aspect-ratio:1/1) and (max-height:700px){.panel li{font-size:13.5px;line-height:1.26}.hymn{display:none}.keep{font-size:13.5px}.dev{font-size:28px}.panel h2{font-size:20px}#cap{font-size:18px;top:66px}}
+@media(max-aspect-ratio:1/1) and (min-width:700px){.panel{width:min(640px,calc(100% - 120px));left:40px;bottom:36px}.panel li{font-size:18.5px;line-height:1.36}.panel ol{gap:4px}.dev{font-size:54px}.panel h2{font-size:34px}.meta{font-size:17px}.hymn{font-size:17px;margin-bottom:10px}.keep{font-size:19px}#cap{left:40px;top:96px;font-size:32px}header{padding:24px 40px}header a{font-size:28px}}
+@media(min-aspect-ratio:1/1) and (min-width:901px) and (max-width:1240px){.panel{width:34vw}.panel li{font-size:15px;line-height:1.34}.dev{font-size:46px}#cap{max-width:42vw}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){#shade{background:linear-gradient(180deg,rgba(6,3,6,.5),transparent 20%),linear-gradient(90deg,rgba(6,3,6,.86),rgba(6,3,6,.6) 34%,transparent 58%)}.panel{left:max(18px,env(safe-area-inset-left));width:42vw;top:54%;bottom:auto;transform:translateY(-50%)}.dev{font-size:25px;display:inline-block;margin-right:10px}.panel h2{display:inline-block;font-size:18px}.meta{margin:0 0 2px;font-size:12.5px}.hymn{display:none}.keep{margin-top:4px;padding-top:3px;font-size:13px}.panel li{font-size:12.8px;line-height:1.2}.panel ol{gap:0}#cap{font-size:16px;top:auto;bottom:16px;left:auto;right:64px;text-align:right;max-width:34vw}header{padding:10px 18px}#nav a{height:7.6vh;min-height:0}#intro h1{font-size:15vh}#intro p{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+<section id="fin" aria-label="Closing verse"><p class="sl" lang="sa">यदा यदा हि धर्मस्य ग्लानिर्भवति भारत ।<br>अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम् ॥</p><p>“Whenever goodness fades and wrong rises, O Bharata, I bring myself into being.” Bhagavad Gita 4.7</p><button id="again">Return to the first flood</button><small>Lists of the ten differ by tradition. This telling follows the one with Krishna as the eighth and Buddha as the ninth. The line under each name is from Jayadeva’s Dashavatara hymn, twelfth century. Human base bodies, base skin photos and long hair: MakeHuman (CC0). Horses, cattle: Microsoft Rocketbox (MIT). Skies, ground, rocks, trees and plants: photographs and scans by Poly Haven (CC0). Everything else is built for this site.</small></section>
+<div id="wait"><span>Opening the next age</span><span class="bar"><b></b></span></div>
+<div id="load" role="dialog" aria-label="Start"><strong lang="sa">दशावतार</strong><span class="bar"><b></b></span><div class="ask"><p>Enter with sound?</p><div><button id="yes">Yes</button><button id="no">No, stay silent</button></div></div></div>
+<div id="scroll"></div>
+<noscript>This story is drawn live in 3D and needs JavaScript.</noscript>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
